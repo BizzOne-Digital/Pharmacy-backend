@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import path from 'path';
 import { env } from './config/env';
+import { connectDB } from './config/db';
 import { errorHandler } from './middleware/errorHandler';
 
 // Routes
@@ -16,6 +17,16 @@ import reportRoutes from './routes/report.routes';
 const app = express();
 
 // ─── Middleware ───────────────────────────────────────────────────────────────
+// Ensure MongoDB is connected before any route (required on Vercel serverless).
+app.use(async (_req, _res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.use(cors({ origin: env.allowedOrigins, credentials: true }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
